@@ -1,0 +1,45 @@
+{{- /*
+  Structured data for search engines and AI assistants (schema.org, as one linked graph).
+  Home: the site, the artist, every release and upcoming shows. A release page: the artist and that release.
+*/ -}}
+{{- $base := site.Home.Permalink -}}
+{{- $artistRef := dict "@id" (printf "%s#artist" $base) -}}
+{{- $releases := slice }}{{ with site.GetPage "/releases" }}{{ $releases = .Pages.ByDate.Reverse }}{{ end -}}
+
+{{- $sameAs := slice }}{{ range hugo.Data.links }}{{ if .me }}{{ $sameAs = $sameAs | append .url }}{{ end }}{{ end -}}
+{{- $albums := slice }}{{ range $releases }}{{ $albums = $albums | append (dict "@id" (printf "%s#release" .Permalink)) }}{{ end -}}
+{{- $artist := dict
+  "@type" "MusicGroup"
+  "@id" (printf "%s#artist" $base)
+  "name" site.Title
+  "url" $base
+  "description" site.Params.schemaDescription
+  "genre" site.Params.genres
+  "image" ("og.jpg" | absURL)
+  "sameAs" $sameAs
+  "album" $albums
+-}}
+{{- $graph := slice $artist -}}
+
+{{- if .IsHome -}}
+  {{- $graph = $graph | append (dict "@type" "WebSite" "@id" (printf "%s#website" $base) "url" $base "name" site.Title "publisher" $artistRef) -}}
+  {{- range $releases }}{{ $graph = $graph | append (partial "schema/release.html" .) }}{{ end -}}
+  {{- range partial "upcoming-shows.html" . -}}
+    {{- $event := dict
+      "@type" "MusicEvent"
+      "name" (.Title | default (printf "%s at %s" site.Title .Params.venue))
+      "startDate" ((time .Params.starts).Format "2006-01-02T15:04:05Z07:00")
+      "endDate" ((partial "show-end.html" .).Format "2006-01-02T15:04:05Z07:00")
+      "eventStatus" "https://schema.org/EventScheduled"
+      "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
+      "location" (dict "@type" "Place" "name" .Params.venue "address" (.Params.address | default .Params.city))
+      "performer" $artistRef
+      "image" ("og.jpg" | absURL)
+    -}}
+    {{- with .Params.tickets }}{{ $event = merge $event (dict "offers" (dict "@type" "Offer" "url" .)) }}{{ end -}}
+    {{- $graph = $graph | append $event -}}
+  {{- end -}}
+{{- else if eq .Section "releases" -}}
+  {{- $graph = $graph | append (partial "schema/release.html" .) -}}
+{{- end -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>

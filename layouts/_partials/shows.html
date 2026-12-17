@@ -1,0 +1,16 @@
+{{- /* Upcoming shows. The page script also hides any that end between deploys. */ -}}
+{{- with partial "upcoming-shows.html" . }}
+  <section class="shows" aria-labelledby="shows">
+    <h2 id="shows">Shows</h2>
+    <div class="show-list">
+    {{- range . }}
+      {{- $start := time .Params.starts }}
+      {{- $ends := (partial "show-end.html" .).Format "2006-01-02T15:04:05Z07:00" }}
+      {{ if .Params.tickets }}<a class="link show" href="{{ .Params.tickets }}" rel="noopener" data-ends="{{ $ends }}">{{ else }}<div class="link show static" data-ends="{{ $ends }}">{{ end }}
+        <time class="day" datetime="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}"><span>{{ $start.Format "Jan" }}</span><b>{{ $start.Format "2" }}</b></time>
+        <div><b>{{ .Params.venue }}</b><span>{{ .Params.city }} · {{ $start.Format "Mon 3:04 pm" }}{{ with .Title }} · {{ . }}{{ end }}</span></div>
+        {{- if .Params.tickets }}<span class="go">Tickets <span aria-hidden="true">→</span></span></a>{{ else }}</div>{{ end }}
+    {{- end }}
+    </div>
+  </section>
+{{- end }}

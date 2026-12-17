@@ -1,0 +1,27 @@
+{{- /* /llms.txt: the site as plain Markdown for AI assistants (llmstxt.org). Built from the same content as the pages. */ -}}
+# {{ site.Title }}
+
+> {{ site.Params.schemaDescription }}
+
+{{ .RawContent | strings.TrimSpace }}
+
+## Releases
+{{ with site.GetPage "/releases" }}{{ range .Pages.ByDate.Reverse }}
+### [{{ .Title }}]({{ .Permalink }})
+
+{{ with .Params.kicker }}{{ . }}, {{ end }}{{ .Date.Format "January 2, 2006" }}. {{ .Summary | plainify | strings.TrimSpace }}
+{{ with .Params.listen }}
+Listen: {{ .url }}
+{{ end }}
+{{ range $i, $t := .Params.tracks }}{{ add $i 1 }}. {{ .title }}{{ with .style }} ({{ . }}){{ end }}{{ with .when }}, {{ . }}{{ end }}{{ with .length }}, {{ . }}{{ end }}
+{{ end }}{{ end }}{{ end }}
+{{- with partial "upcoming-shows.html" . }}
+## Upcoming shows
+{{ range . }}
+- {{ (time .Params.starts).Format "Monday, January 2, 2006, 3:04 pm" }}: {{ .Params.venue }}, {{ .Params.city }}{{ with .Params.tickets }} (tickets: {{ . }}){{ end }}
+{{- end }}
+{{ end }}
+## Links
+{{ range hugo.Data.links }}
+- [{{ .label }}]({{ .url }}){{ with .detail }}: {{ . }}{{ end }}
+{{- end }}

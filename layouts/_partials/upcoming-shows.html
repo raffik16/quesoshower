@@ -1,0 +1,8 @@
+{{- /* Returns shows from content/shows/ that haven't ended (as of the build), soonest first. */ -}}
+{{- $upcoming := slice -}}
+{{- with site.GetPage "/shows" -}}
+  {{- range sort .Pages "Params.starts" -}}
+    {{- if gt (partial "show-end.html" .) now -}}{{ $upcoming = $upcoming | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $upcoming -}}

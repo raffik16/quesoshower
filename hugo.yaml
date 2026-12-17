@@ -2,13 +2,24 @@ baseURL: https://quesoshower.com/
 locale: en
 title: Queso Shower
 disableKinds: [taxonomy, term, rss]
-enableRobotsTXT: false
+enableRobotsTXT: true
+
+# The home page is also published as /llms.txt: a plain-text summary for AI assistants.
+outputFormats:
+  llms:
+    mediaType: text/plain
+    baseName: llms
+    isPlainText: true
+    notAlternative: true
+outputs:
+  home: [html, llms]
 
 params:
   themeColor: "#2a0f4a"
   ogDescription: "Masked DJ. Dance music made with AI tools. First album: Never Looked Better."
   schemaDescription: A masked DJ making dance music with AI tools.
   genres: [Dance, Electronic]
+  ogImageAlt: "Queso Shower: a mirror ball in sunglasses, dripping with cheese, hanging under a band of dripping queso"
   footer: Made with AI tools. Every voice is AI-generated with ElevenLabs (elevenlabs.io).
 
 disableHugoGeneratorInject: true

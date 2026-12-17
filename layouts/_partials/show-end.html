@@ -1,0 +1,4 @@
+{{- /* When a show ends: its `ends`, or 6 hours after `starts`. Context: a show page. */ -}}
+{{- $end := false -}}
+{{- if isset .Params "ends" }}{{ $end = time .Params.ends }}{{ else }}{{ $end = (time .Params.starts).Add (time.ParseDuration "6h") }}{{ end -}}
+{{- return $end -}}

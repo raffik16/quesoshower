@@ -1,0 +1,29 @@
+{{- /* Structured data for one release (schema.org MusicAlbum), as a dict. Context: a release page. */ -}}
+{{- $p := . -}}
+{{- $artist := dict "@id" (printf "%s#artist" site.Home.Permalink) -}}
+{{- $id := printf "%s#release" $p.Permalink -}}
+{{- $type := index (dict "album" "AlbumRelease" "ep" "EPRelease" "single" "SingleRelease") ($p.Params.format | default "album") | default "AlbumRelease" -}}
+{{- $items := slice -}}{{- $genres := slice -}}
+{{- range $i, $t := $p.Params.tracks -}}
+  {{- $song := dict "@type" "MusicRecording" "name" .title "byArtist" $artist "inAlbum" (dict "@id" $id) -}}
+  {{- with .style }}{{ $song = merge $song (dict "genre" .) }}{{ $genres = $genres | append . }}{{ end -}}
+  {{- with .length }}{{ $mmss := split . ":" }}{{ $song = merge $song (dict "duration" (printf "PT%sM%sS" (index $mmss 0) (index $mmss 1))) }}{{ end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "item" $song) -}}
+{{- end -}}
+{{- $node := dict
+  "@type" "MusicAlbum"
+  "@id" $id
+  "name" $p.Title
+  "url" $p.Permalink
+  "byArtist" $artist
+  "datePublished" ($p.Date.Format "2006-01-02")
+  "albumProductionType" "https://schema.org/StudioAlbum"
+  "albumReleaseType" (printf "https://schema.org/%s" $type)
+  "numTracks" (len $p.Params.tracks)
+  "track" (dict "@type" "ItemList" "numberOfItems" (len $p.Params.tracks) "itemListElement" $items)
+-}}
+{{- with $p.Summary | plainify | strings.TrimSpace }}{{ $node = merge $node (dict "description" .) }}{{ end -}}
+{{- with $genres | uniq }}{{ $node = merge $node (dict "genre" .) }}{{ end -}}
+{{- with $p.Resources.Get $p.Params.cover }}{{ $node = merge $node (dict "image" .Permalink) }}{{ end -}}
+{{- with $p.Params.elsewhere }}{{ $node = merge $node (dict "sameAs" .) }}{{ end -}}
+{{- return $node -}}

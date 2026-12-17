@@ -30,7 +30,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 .f{position:absolute;left:0;top:0;border-radius:22%;will-change:transform}
 
 /* the drip edge along the top, and the ball hanging from it */
-.top{position:relative;height:clamp(300px,64vw,420px);overflow:hidden}
+/* clipped sideways only, so the ball can be pulled down past the edge */
+.top{position:relative;height:clamp(300px,64vw,420px);overflow:hidden;overflow-x:clip;overflow-y:visible}
 /* one copy at a fixed scale, its long drip a quarter of the way across; mirrored copies either side carry the
    band to any screen width without a seam (a mirrored copy meets the original at the same height) */
 .drip{position:absolute;top:0;left:calc(25vw - 1.482 * var(--dw));display:flex;z-index:2;pointer-events:none}
@@ -38,9 +39,11 @@ a,button{-webkit-tap-highlight-color:transparent}
 .drip svg.m{transform:scaleX(-1)}
 .hang{position:absolute;left:50%;top:0;width:var(--ball);margin-left:calc(var(--ball) / -2);
   transform-origin:50% 0;animation:swing 4.2s ease-in-out infinite alternate;z-index:3}
-.sway{transform-origin:50% 0;cursor:grab}
-.hang .string{width:9px;height:var(--cord);margin:0 auto -2px;background:#12061f;border-radius:0 0 4px 4px}
-.hang svg{display:block;width:100%;height:auto;margin-top:-9%;transition:transform .08s linear}
+.sway{transform-origin:50% 0;cursor:grab;-webkit-user-select:none;user-select:none}
+.sway.dragging{cursor:grabbing}
+.hang .string{position:relative;width:9px;height:var(--cord);margin:0 auto -2px;background:#12061f;border-radius:0 0 4px 4px;transform-origin:50% 0;touch-action:none}
+.hang .string::before{content:'';position:absolute;inset:0 -16px}/* a wider grip than the string itself */
+.hang svg{display:block;width:100%;height:auto;margin-top:-9%;transition:transform .08s linear;touch-action:pan-y}
 
 main{position:relative;max-width:560px;margin:0 auto;padding:0 20px 48px}
 h1,.brand{margin:0 auto;width:min(100%,500px)}
@@ -119,7 +122,7 @@ li .g{font-size:13px;opacity:.65;white-space:nowrap}
 
 /* more releases */
 .more{margin-top:72px;text-align:center}
-.more h2{margin:0;font:900 20px/1.1 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
+.more h2,.shows h2,.about h2{margin:0;font:900 20px/1.1 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,190px));justify-content:center;gap:26px 18px;margin-top:22px;text-align:left}
 .grid a{display:block;text-decoration:none;border-radius:8px}
 .grid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45);
@@ -127,6 +130,27 @@ li .g{font-size:13px;opacity:.65;white-space:nowrap}
 .grid a:hover img{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 22px 46px rgba(0,0,0,.55)}
 .grid b{display:block;margin-top:12px;font:700 15px/1.2 Unbounded;letter-spacing:-.01em}
 .grid span{display:block;margin-top:2px;font-size:13px;opacity:.65}
+
+/* upcoming shows: the same buttons as the links, with a date chip */
+.shows{margin-top:56px;text-align:center}
+.show-list{display:grid;gap:12px;margin-top:18px;text-align:left}
+.show .day{flex:none;display:grid;place-content:center;justify-items:center;width:52px;height:56px;border-radius:12px;background:rgba(255,197,61,.14);color:var(--queso)}
+.show .day span{margin:0;font:700 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;opacity:1}
+.show .day b{margin-top:4px;font:900 22px/1 Unbounded}
+.show .go{font:600 14px Inter;white-space:nowrap;opacity:.8}
+.show .go span{display:inline;margin:0;font-size:inherit;opacity:1}
+.link.static{pointer-events:none}
+
+/* about */
+.about{max-width:480px;margin:80px auto 0;text-align:center}
+.about p{margin:12px 0 0;font-size:15px;opacity:.8;text-wrap:pretty}
+.about h2+p{margin-top:16px}
+
+/* not found */
+.lost{margin-top:40px;text-align:center}
+.lost h1{width:auto;margin:0;font:900 30px/1.1 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
+.lost p{margin:12px 0 0;opacity:.85}
+.lost .link{margin-top:26px;justify-content:center}
 
 footer{margin-top:56px;text-align:center;font-size:13px;opacity:.6;line-height:1.7}
 

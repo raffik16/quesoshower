@@ -8,7 +8,16 @@
 
   {{ partial "links.html" . }}
 
+  {{ partial "shows.html" . }}
+
   {{ with $release }}{{ partial "release.html" (dict "page" .) }}{{ end }}
 
   {{ partial "more-releases.html" $except }}
+
+  {{ with .Content }}
+  <section class="about" aria-labelledby="about">
+    <h2 id="about">About</h2>
+    {{ . }}
+  </section>
+  {{ end }}
 {{ end }}
