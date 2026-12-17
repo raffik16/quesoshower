@@ -1,0 +1,12 @@
+{{- /* A release's own page, at /releases/<folder-name>/ */ -}}
+{{ define "main" }}
+  <p class="brand"><a href="{{ site.Home.RelPermalink }}">{{ partial "svg.html" (dict "src" "svg/wordmark.svg") }}<span class="sr">{{ site.Title }} home</span></a></p>
+
+  {{ if .Params.preview }}{{ partial "player.html" . }}{{ end }}
+
+  {{ partial "release.html" (dict "page" . "h1" true) }}
+
+  {{ partial "links.html" . }}
+
+  {{ partial "more-releases.html" .Path }}
+{{ end }}

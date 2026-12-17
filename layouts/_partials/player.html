@@ -1,0 +1,21 @@
+{{- /* the 30-second preview. Context: a release page with `preview` and `tracks` in its front matter. */ -}}
+{{- $p := .Params.preview -}}
+{{- $audio := .Resources.Get $p.file -}}
+{{- if not $audio }}{{ errorf "%s: preview file %q not found next to index.md" .File.Path $p.file }}{{ end -}}
+<section class="player" id="player" aria-label="{{ $p.label | default "Preview" }}">
+    <button class="play" id="play" aria-label="{{ $p.label | default "Play the preview" }}" data-src="{{ $audio.RelPermalink }}">
+      {{ partial "svg.html" (dict "src" "icons/play.svg" "attrs" `class="go" aria-hidden="true"`) }}
+      {{ partial "svg.html" (dict "src" "icons/pause.svg" "attrs" `class="pause" aria-hidden="true"`) }}
+    </button>
+    <div class="now" aria-live="polite">
+      <b id="nowT">{{ $p.title }}</b>
+      <span id="nowS">{{ $p.subtitle }}</span>
+      <div class="bar" id="bar">{{ range .Params.tracks }}<i></i>{{ end }}</div>
+    </div>
+  </section>
+  {{- $segments := slice }}
+  {{- range .Params.tracks }}
+    {{- if not .preview }}{{ errorf "%s: track %q needs `preview: [start, end]` (seconds into %s)" $.File.Path .title $p.file }}{{ end }}
+    {{- $segments = $segments | append (dict "start" (index .preview 0) "end" (index .preview 1) "when" .when "title" .title "style" .style "sky" (.sky | default site.Params.themeColor)) }}
+  {{- end }}
+  <script type="application/json" id="segments">{{ $segments | jsonify | safeJS }}</script>

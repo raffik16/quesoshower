@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+{{ partial "room.html" . }}
+
+<main>
+{{ block "main" . }}{{ end }}
+
+  <footer>
+    © {{ now.Year }} {{ site.Title }}<br>
+    {{ site.Params.footer }}
+  </footer>
+</main>
+
+{{ with resources.Get "js/main.js" | minify }}<script>{{ .Content | safeJS }}</script>{{ end }}
+</body>
+</html>

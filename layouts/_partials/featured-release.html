@@ -1,0 +1,8 @@
+{{- /* Returns the release marked `featured: true` (newest first), or false if there is none. */ -}}
+{{- $release := false -}}
+{{- with site.GetPage "/releases" -}}
+  {{- with where .Pages "Params.featured" true -}}
+    {{- $release = index . 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $release -}}

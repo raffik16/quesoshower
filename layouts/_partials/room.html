@@ -1,0 +1,16 @@
+{{- /* the room: a sky that follows the music, light thrown by the ball, a vignette, mirror-ball light on the walls */ -}}
+<div id="sky"></div><div id="rays" aria-hidden="true"><i></i></div><div id="vig"></div><div id="flecks" aria-hidden="true"></div>
+
+{{- /* the drip edge along the top, and the ball hanging from it */}}
+<div class="top" aria-hidden="true">
+  {{- with resources.Get "svg/drip.svg" }}
+  {{- $viewBox := index (findRESubmatch `viewBox="([^"]+)"` .Content 1) 0 1 }}
+  {{- $paths := replaceRE `(?s)^\s*<svg[^>]*>|</svg>\s*$` "" .Content }}
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drip" viewBox="{{ $viewBox }}">{{ $paths | safeHTML }}</symbol></svg>
+  {{- /* one copy, with mirrored copies either side so the band covers any screen width without a seam */}}
+  <div class="drip">
+    {{- range slice "m" "" "m" }}<svg{{ with . }} class="{{ . }}"{{ end }} viewBox="{{ $viewBox }}" aria-hidden="true" focusable="false"><use href="#drip"/></svg>{{ end -}}
+  </div>
+  {{- end }}
+  <div class="hang" id="hang"><div class="sway"><div class="string"></div>{{ partial "svg.html" (dict "src" "svg/mirror-ball.svg") }}</div></div>
+</div>

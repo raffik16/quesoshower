@@ -1,0 +1,165 @@
+:root{--ink:#1b0d2a;--queso:#ffc53d;--queso-lt:#ffe27a;--mirror:#cdc8ea;--glow:#ff5fa2;--night:#2a0f4a;
+  --dw:max(1100px,min(200vw,1800px));--ball:clamp(210px,56vw,300px);--cord:clamp(60px,12vw,90px);
+  --wide:min(1040px,calc(100vw - 80px));
+  --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html{background:#12051f;-webkit-text-size-adjust:100%;color-scheme:dark;scrollbar-color:rgba(255,255,255,.22) transparent}
+html,body{overflow-x:clip}
+body{margin:0;min-height:100svh;color:#fff;font:500 17px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+a,button{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--queso);color:var(--ink)}
+:focus-visible{outline:3px solid var(--queso);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the room: a sky that follows the music, light thrown by the ball while it plays, a vignette, mirror-ball light on the walls */
+#sky{position:fixed;inset:0;z-index:-3;background-color:var(--night);transition:background-color .9s ease}
+#rays{position:fixed;z-index:-3;left:50%;top:calc(var(--cord) + var(--ball) * .42);width:min(170vmax,1800px);aspect-ratio:1;
+  translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+#rays i{position:absolute;inset:0;border-radius:50%;opacity:calc(.4 + var(--lvl,0) * .9);will-change:rotate;
+  background:repeating-conic-gradient(from 0deg,rgba(255,238,200,.15) 0deg 2.5deg,transparent 2.5deg 12deg);
+  -webkit-mask:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.45) 36%,transparent 70%);
+          mask:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.45) 36%,transparent 70%);
+  animation:spin 50s linear infinite paused}
+.is-playing #rays{opacity:1}
+.is-playing #rays i{animation-play-state:running}
+#vig{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse 90% 60% at 50% 28%,rgba(120,60,190,.35) 0%,transparent 60%),
+             radial-gradient(ellipse 120% 90% at 50% 40%,transparent 40%,rgba(12,3,24,.72) 100%)}
+#flecks{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.f{position:absolute;left:0;top:0;border-radius:22%;will-change:transform}
+
+/* the drip edge along the top, and the ball hanging from it */
+.top{position:relative;height:clamp(300px,64vw,420px);overflow:hidden}
+/* one copy at a fixed scale, its long drip a quarter of the way across; mirrored copies either side carry the
+   band to any screen width without a seam (a mirrored copy meets the original at the same height) */
+.drip{position:absolute;top:0;left:calc(25vw - 1.482 * var(--dw));display:flex;z-index:2;pointer-events:none}
+.drip svg{display:block;flex:none;width:var(--dw);height:auto}
+.drip svg.m{transform:scaleX(-1)}
+.hang{position:absolute;left:50%;top:0;width:var(--ball);margin-left:calc(var(--ball) / -2);
+  transform-origin:50% 0;animation:swing 4.2s ease-in-out infinite alternate;z-index:3}
+.sway{transform-origin:50% 0;cursor:grab}
+.hang .string{width:9px;height:var(--cord);margin:0 auto -2px;background:#12061f;border-radius:0 0 4px 4px}
+.hang svg{display:block;width:100%;height:auto;margin-top:-9%;transition:transform .08s linear}
+
+main{position:relative;max-width:560px;margin:0 auto;padding:0 20px 48px}
+h1,.brand{margin:0 auto;width:min(100%,500px)}
+.brand{width:min(100%,360px)}
+h1 svg,.brand svg{display:block;width:100%;height:auto}
+.brand a{display:block;border-radius:8px;transition:transform .35s var(--spring)}
+.brand a:hover{transform:scale(1.03) rotate(-1deg)}
+.tag{margin:10px 0 0;text-align:center;text-wrap:balance;font:600 clamp(12px,3.4vw,15px) Inter;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.85}
+
+/* the 30-second preview */
+.player{margin:30px 0 0;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;
+  background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:border-color .5s,background-color .5s}
+.player.playing{border-color:rgba(255,197,61,.38);background-color:rgba(255,255,255,.11)}
+.play{position:relative;flex:none;width:62px;height:62px;border-radius:50%;border:0;background:var(--queso);color:var(--ink);cursor:pointer;
+  box-shadow:0 0 0 4px var(--ink),0 8px 24px rgba(0,0,0,.35);transition:transform .3s var(--spring),box-shadow .3s}
+.play:hover{transform:scale(1.06)}
+.play:active{transform:scale(.93);transition-duration:.08s}
+.play svg{position:absolute;inset:0;margin:auto;width:24px;height:24px;transition:opacity .2s,transform .4s var(--spring)}
+.play .pause{opacity:0;transform:scale(.4) rotate(-60deg)}
+.playing .play .go{opacity:0;transform:scale(.4) rotate(60deg)}
+.playing .play .pause{opacity:1;transform:none}
+/* a few rings to point at play, until it's pressed; then the ring follows the kick */
+.play::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--queso);opacity:0;pointer-events:none;
+  animation:ping 2.6s 1.8s var(--out) 3}
+.played .play::after{animation:none}
+.playing .play{transition:transform .3s var(--spring);
+  box-shadow:0 0 0 4px var(--ink),0 0 0 calc(4px + var(--lvl,0) * 16px) rgba(255,197,61,.3),0 8px 24px rgba(0,0,0,.35)}
+.now{min-width:0;flex:1}
+.now b{display:block;font:900 17px/1.2 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
+.now span{display:block;margin-top:3px;font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;gap:4px;margin-top:9px}
+.bar i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i::after{content:'';display:block;height:100%;width:var(--p,0%);background:var(--queso)}
+
+/* links */
+nav{margin-top:18px;display:grid;gap:12px}
+.link{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:18px;text-decoration:none;
+  background-color:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);
+  transition:transform .3s var(--spring),background-color .2s,border-color .2s,box-shadow .3s}
+.link:hover{transform:translateY(-2px);background-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26)}
+.link:active{transform:translateY(0) scale(.985);transition-duration:.08s}
+.link svg{flex:none;width:28px;height:28px;transition:transform .4s var(--spring)}
+.link:hover svg{transform:rotate(-8deg) scale(1.1)}
+.link b{display:block;font:900 17px/1.2 Unbounded;letter-spacing:-.01em}
+.link span{display:block;font-size:14px;opacity:.75;margin-top:2px}
+.link .go{margin-left:auto;opacity:.6;font-size:20px;transition:transform .3s var(--spring),opacity .2s}
+.link:hover .go{transform:translateX(4px);opacity:1}
+.link.main{background-color:var(--queso);background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);
+  color:var(--ink);border-color:var(--queso);box-shadow:0 0 0 3px var(--ink),0 10px 30px rgba(255,197,61,.25)}
+.link.main:hover{background-color:var(--queso-lt);border-color:var(--queso-lt);box-shadow:0 0 0 3px var(--ink),0 14px 38px rgba(255,197,61,.4)}
+
+/* the album */
+.album{margin-top:56px;text-align:center}
+.kick{font:700 13px Inter;letter-spacing:.24em;text-transform:uppercase;color:var(--queso)}
+.cover{display:block;width:min(100%,420px);height:auto;margin:16px auto 0;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.album .title{margin:26px 0 0;font:900 30px/1.05 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
+.album p{margin:10px 0 0;opacity:.85;text-wrap:balance}
+ol{list-style:none;margin:24px 0 0;padding:0;text-align:left}
+li{border-top:1px solid rgba(255,255,255,.12);border-radius:8px;transition:background-color .35s}
+li:first-child{border-top:0}
+li.on{background-color:rgba(255,197,61,.14)}
+.row{display:grid;grid-template-columns:112px 1fr auto;align-items:baseline;gap:12px;width:100%;margin:0;padding:13px 4px;
+  border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left}
+button.row{cursor:pointer;transition:background-color .2s}
+button.row:hover{background-color:rgba(255,255,255,.06)}
+li .t{font:700 12px Inter;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;color:var(--queso);font-variant-numeric:tabular-nums}
+li .n{font:700 16px/1.25 Unbounded;letter-spacing:-.01em}
+li .g{font-size:13px;opacity:.65;white-space:nowrap}
+/* the track that's playing gets a little equalizer, driven by the music */
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px;margin-left:10px;vertical-align:-1px;opacity:0;transition:opacity .25s}
+.eq i{width:3px;height:100%;border-radius:1.5px;background:var(--queso);transform-origin:50% 100%;transform:scaleY(.25)}
+.eq i:nth-child(1){transform:scaleY(var(--e1,.3))}.eq i:nth-child(2){transform:scaleY(var(--e2,.6))}.eq i:nth-child(3){transform:scaleY(var(--e3,.4))}
+.is-playing li.on .eq{opacity:1}
+.album .link{margin-top:22px;justify-content:center}
+
+/* more releases */
+.more{margin-top:72px;text-align:center}
+.more h2{margin:0;font:900 20px/1.1 Unbounded;letter-spacing:-.01em;text-transform:uppercase;color:var(--queso)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,190px));justify-content:center;gap:26px 18px;margin-top:22px;text-align:left}
+.grid a{display:block;text-decoration:none;border-radius:8px}
+.grid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+  transition:transform .4s var(--spring),box-shadow .4s}
+.grid a:hover img{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 22px 46px rgba(0,0,0,.55)}
+.grid b{display:block;margin-top:12px;font:700 15px/1.2 Unbounded;letter-spacing:-.01em}
+.grid span{display:block;margin-top:2px;font-size:13px;opacity:.65}
+
+footer{margin-top:56px;text-align:center;font-size:13px;opacity:.6;line-height:1.7}
+
+/* the entrance: the cheese pours, the ball drops in on its string, the name lands */
+@media (prefers-reduced-motion:no-preference){
+  .drip{animation:pour 1.1s var(--out) both}
+  .sway{animation:drop 1.2s .2s cubic-bezier(.3,1.3,.5,1) both}
+  main>h1,main>.brand{animation:land .8s .7s var(--spring) both}
+  main>:not(h1):not(.brand){animation:appear .8s .95s var(--out) both}
+}
+@keyframes pour{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -4px 0)}}
+@keyframes drop{from{translate:0 -115%}to{translate:0 0}}
+@keyframes land{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes ping{0%{opacity:.8;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.55)}}
+@keyframes spin{to{rotate:360deg}}
+
+@media (min-width:760px){.top{height:440px}}
+@media (min-width:900px){
+  .album,.more{width:var(--wide);margin-left:50%;translate:-50% 0}
+  .album{margin-top:104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cover kick" "cover info";
+    grid-template-rows:auto 1fr;column-gap:64px;text-align:left}
+  .album .kick{grid-area:kick;align-self:end}
+  .cover{grid-area:cover;align-self:start;position:sticky;top:32px;width:100%;margin:0}
+  .info{grid-area:info}
+  .album .title{margin-top:12px;font-size:44px}
+  .album p{text-wrap:pretty}
+  .more{margin-top:104px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(180px,220px))}
+}
+@media (max-width:480px){.row{grid-template-columns:104px 1fr;row-gap:2px}li .g{grid-column:2}}
+@media (prefers-reduced-motion:reduce){
+  .hang{animation:none}#sky,#rays{transition:none}#rays i,.play::after{animation:none}
+  .link,.link svg,.link .go,.play,.play svg,.brand a,.grid img,li,button.row{transition:none}
+}

@@ -1,0 +1,18 @@
+baseURL: https://quesoshower.com/
+locale: en
+title: Queso Shower
+disableKinds: [taxonomy, term, rss]
+enableRobotsTXT: false
+
+params:
+  themeColor: "#2a0f4a"
+  ogDescription: "Masked DJ. Dance music made with AI tools. First album: Never Looked Better."
+  schemaDescription: A masked DJ making dance music with AI tools.
+  genres: [Dance, Electronic]
+  footer: Made with AI tools. Every voice is AI-generated with ElevenLabs (elevenlabs.io).
+
+disableHugoGeneratorInject: true
+
+# Minify HTML/CSS/JS, but leave the SVG artwork's path data exactly as drawn.
+minify:
+  disableSVG: true

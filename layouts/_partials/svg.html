@@ -1,0 +1,11 @@
+{{- /*
+  Inlines an SVG from assets/ and adds attributes to its root element.
+  Usage: {{ partial "svg.html" (dict "src" "icons/tiktok.svg" "attrs" `class="x" aria-hidden="true"`) }}
+  Without "attrs" the SVG is hidden from screen readers.
+*/ -}}
+{{- $attrs := .attrs | default `aria-hidden="true" focusable="false"` -}}
+{{- with resources.Get .src -}}
+  {{- replace (trim .Content " \n") "<svg " (printf "<svg %s " $attrs) 1 | safeHTML -}}
+{{- else -}}
+  {{- errorf "svg.html: %q not found in assets/" .src -}}
+{{- end -}}

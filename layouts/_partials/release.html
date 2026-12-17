@@ -1,0 +1,23 @@
+{{- /*
+  A release: cover, title, blurb, tracklist and listen link.
+  Context: dict "page" (a release in content/releases/) and "h1" (true on the release's own page).
+  With a preview clip, tapping a track plays its hook.
+*/ -}}
+{{- $p := .page -}}
+{{- $playable := $p.Params.preview -}}
+<section class="album" aria-labelledby="album">
+    {{ with $p.Params.kicker }}<div class="kick">{{ . }}</div>{{ end }}
+    {{ with $p.Resources.Get $p.Params.cover }}<img class="cover" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $p.Params.coverAlt }}"{{ if not $.h1 }} loading="lazy"{{ end }} decoding="async">{{ end }}
+    <div class="info">
+      {{ if .h1 }}<h1 class="title" id="album">{{ $p.Title }}</h1>{{ else }}<h2 class="title" id="album">{{ $p.Title }}</h2>{{ end }}
+      {{ $p.Content }}
+      <ol id="tracks">
+      {{- range $i, $t := $p.Params.tracks }}
+        <li>{{ if $playable }}<button class="row" type="button" data-seek="{{ $i }}" aria-label="Play the hook from {{ .title }}">{{ else }}<div class="row">{{ end -}}
+          <span class="t">{{ .when }}</span><span class="n">{{ .title }}{{ if $playable }}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{{ end }}</span><span class="g">{{ .style }}</span>
+        {{- if $playable }}</button>{{ else }}</div>{{ end }}</li>
+      {{- end }}
+      </ol>
+      {{ with $p.Params.listen }}<a class="link main" href="{{ .url }}" rel="noopener"><div><b>{{ .label }}</b></div></a>{{ end }}
+    </div>
+  </section>

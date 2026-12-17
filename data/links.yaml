@@ -1,0 +1,27 @@
+# The buttons under the player, in order.
+#   icon:    a file name from assets/icons/ (without .svg)
+#   primary: the big yellow button
+#   me:      a profile that belongs to Queso Shower (adds rel="me" and lists it for search engines)
+- label: Listen on SoundCloud
+  detail: soundcloud.com/quesoshower
+  url: https://soundcloud.com/quesoshower
+  icon: soundcloud
+  primary: true
+  me: true
+
+- label: Instagram
+  detail: "@quesoshower"
+  url: https://www.instagram.com/quesoshower/
+  icon: instagram
+  me: true
+
+- label: TikTok
+  detail: "@quesoshower"
+  url: https://www.tiktok.com/@quesoshower
+  icon: tiktok
+  me: true
+
+- label: Bookings
+  detail: Send a DM on Instagram
+  url: https://ig.me/m/quesoshower
+  icon: message

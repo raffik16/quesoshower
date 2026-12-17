@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{- $release := partialCached "featured-release.html" . -}}
+{{- $except := "" }}{{ with $release }}{{ $except = .Path }}{{ end -}}
+  <h1>{{ partial "svg.html" (dict "src" "svg/wordmark.svg") }}<span class="sr">{{ site.Title }}</span></h1>
+  {{ with .Params.tagline }}<p class="tag">{{ . }}</p>{{ end }}
+
+  {{ with $release }}{{ if .Params.preview }}{{ partial "player.html" . }}{{ end }}{{ end }}
+
+  {{ partial "links.html" . }}
+
+  {{ with $release }}{{ partial "release.html" (dict "page" .) }}{{ end }}
+
+  {{ partial "more-releases.html" $except }}
+{{ end }}

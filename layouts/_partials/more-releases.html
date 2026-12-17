@@ -1,0 +1,19 @@
+{{- /* Every other release, newest first. Context: the path of the release to leave out (or ""). Shows nothing if there are none. */ -}}
+{{- $except := . -}}
+{{- $others := slice -}}
+{{- with site.GetPage "/releases" }}
+  {{- range .Pages.ByDate.Reverse }}{{ if ne .Path $except }}{{ $others = $others | append . }}{{ end }}{{ end }}
+{{- end }}
+{{- with $others }}
+  <section class="more" aria-labelledby="more">
+    <h2 id="more">More releases</h2>
+    <div class="grid">
+    {{- range . }}
+      <a href="{{ .RelPermalink }}">
+        {{- with .Resources.Get .Params.cover }}{{ with .Resize "400x webp" }}<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">{{ end }}{{ end }}
+        <b>{{ .Title }}</b><span>{{ with .Params.kicker }}{{ . }}, {{ end }}{{ .Date.Year }}</span>
+      </a>
+    {{- end }}
+    </div>
+  </section>
+{{- end }}

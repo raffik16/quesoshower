@@ -1,0 +1,11 @@
+{{- /* the buttons, from data/links.yaml. The `primary` one is only highlighted on the home page;
+     on a release page the release's own listen button is the highlighted one. */ -}}
+{{- $home := .IsHome -}}
+<nav aria-label="{{ site.Title }} online">
+  {{- range hugo.Data.links }}
+    <a class="link{{ if and .primary $home }} main{{ end }}" href="{{ .url }}" rel="{{ if .me }}me {{ end }}noopener">
+      {{ with .icon }}{{ partial "svg.html" (dict "src" (printf "icons/%s.svg" .) "attrs" `aria-hidden="true"`) }}{{ end }}
+      <div><b>{{ .label }}</b>{{ with .detail }}<span>{{ . }}</span>{{ end }}</div><span class="go" aria-hidden="true">→</span>
+    </a>
+  {{- end }}
+  </nav>
